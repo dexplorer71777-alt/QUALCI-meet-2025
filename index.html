@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zamboanga del Sur Provincial Meet 2025</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'palaro-blue': '#1e3a8a',
+                        'palaro-red': '#dc2626',
+                        'palaro-yellow': '#fbbf24',
+                        'zambosur-green': '#15803d',
+                        'official-gray': '#f3f4f6',
+                    },
+                    fontFamily: {
+                        'header': ['Poppins', 'sans-serif'],
+                        'body': ['Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Roboto', sans-serif; overflow-x: hidden; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Poppins', sans-serif; }
+        
+        .gov-ph-strip { background-color: #f0f0f0; border-bottom: 1px solid #dcdcdc; font-size: 0.75rem; color: #555; }
+        .hero-bg {
+            background: linear-gradient(rgba(30, 58, 138, 0.85), rgba(30, 58, 138, 0.7)), url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .tally-row:hover { background-color: #fefce8; transform: scale(1.01); transition: all 0.2s ease-in-out; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -2px; left: 0; background-color: #fbbf24; transition: width 0.3s; }
+        .nav-link:hover::after { width: 100%; }
+        
+        /* Modal Styles */
+        .modal { transition: opacity 0.25s ease; }
+        body.modal-active { overflow-x: hidden; overflow-y: hidden !important; }
+        
+        /* Admin Controls */
+        .admin-btn { display: none !important; } /* MUST use !important to override inline styles */
+        .admin-mode .admin-btn { display: inline-flex !important; }
+        .admin-mode .editable-field { border: 2px dashed #fbbf24; cursor: pointer; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 relative">
+
+    <!-- ADMIN FLOATING BUTTONS -->
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2">
+        <button onclick="openModal('modal-branding')" class="admin-btn bg-yellow-600 text-white p-4 rounded-full shadow-xl hover:bg-yellow-700 transition" title="Edit Header/Branding">
+            <i class="fas fa-layer-group text-xl"></i>
+        </button>
+        <button id="reset-data-btn" onclick="resetToDefault()" class="admin-btn bg-red-600 text-white p-4 rounded-full shadow-xl hover:bg-red-700 transition" title="Reset All Data">
+            <i class="fas fa-trash-alt text-xl"></i>
+        </button>
+        <button onclick="toggleAdminMode()" class="bg-gray-800 text-white p-4 rounded-full shadow-xl hover:bg-gray-700 transition border-2 border-palaro-yellow" title="Toggle Admin Mode">
+            <i class="fas fa-cog text-xl"></i>
+        </button>
+    </div>
+
+    <!-- STRIP & HEADER -->
+    <div class="gov-ph-strip py-1 px-4 md:px-12 flex justify-between items-center">
+        <span>Republic of the Philippines</span>
+        <span class="hidden md:inline">Department of Education - Division of Zamboanga del Sur</span>
+    </div>
+
+    <header class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4 md:px-12 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3 md:space-x-6">
+                    <div class="w-12 h-12 md:w-16 md:h-16 relative flex items-center justify-center">
+                        <img id="logo-left" src="" alt="Left Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="hidden w-full h-full bg-blue-900 rounded-full text-white text-xs items-center justify-center font-bold">L1</div>
+                    </div>
+                    <div class="flex flex-col">
+                        <h1 id="header-title" class="text-sm md:text-lg font-bold text-palaro-blue uppercase leading-tight tracking-wide"></h1>
+                        <span id="header-subtitle" class="text-xs md:text-sm text-gray-600 font-medium"></span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3 md:space-x-6">
+                    <nav class="hidden md:flex space-x-6 text-sm font-semibold text-gray-700 uppercase tracking-wide">
+                        <a href="#home" class="nav-link hover:text-palaro-blue transition">Home</a>
+                        <a href="#athletes" class="nav-link hover:text-palaro-blue transition">Athletes</a>
+                        <a href="#tally" class="nav-link hover:text-palaro-blue transition">Tally</a>
+                        <a href="#schedule" class="nav-link hover:text-palaro-blue transition">Schedule</a>
+                        <a href="#news" class="nav-link hover:text-palaro-blue transition">News</a>
+                    </nav>
+                    <div class="w-12 h-12 md:w-16 md:h-16 relative flex items-center justify-center">
+                        <img id="logo-right" src="" alt="Right Logo" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="hidden w-full h-full bg-red-900 rounded-full text-white text-xs items-center justify-center font-bold">L2</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="home" class="hero-bg text-white py-20 md:py-32 relative">
+        <div class="absolute inset-0 bg-black opacity-40"></div>
+        <div class="container mx-auto px-4 md:px-12 relative z-10 text-center md:text-left">
+            <div id="admin-indicator" class="hidden inline-block bg-yellow-500 text-black px-4 py-2 font-bold uppercase tracking-widest mb-4 rounded shadow animate-pulse">
+                <i class="fas fa-user-shield mr-2"></i> Admin Mode Active
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">Rise Up, <span class="text-palaro-yellow">ZamboSur!</span></h1>
+            <p class="text-lg md:text-xl mb-8 max-w-2xl text-gray-200">Witness the gathering of the finest student-athletes from Zamboanga del Sur.</p>
+        </div>
+    </section>
+
+    <!-- MUNICIPALITIES SECTION -->
+    <section id="municipalities" class="py-12 bg-white">
+        <div class="container mx-auto px-4 md:px-12">
+            <div class="flex justify-between items-end mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 border-l-8 border-zambosur-green pl-4">Participating LGUs</h2>
+                <button onclick="isAdmin && openModal('modal-municipality')" class="admin-btn bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700">
+                    <i class="fas fa-plus mr-2"></i> Add LGU
+                </button>
+            </div>
+            <div id="municipalities-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                <!-- JS Generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ATHLETES SECTION -->
+    <section id="athletes" class="py-12 bg-official-gray">
+        <div class="container mx-auto px-4 md:px-12">
+            <div class="flex justify-between items-end mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 border-l-8 border-palaro-red pl-4">Star Athletes</h2>
+                <button onclick="isAdmin && openModal('modal-athlete')" class="admin-btn bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700">
+                    <i class="fas fa-plus mr-2"></i> Add Athlete
+                </button>
+            </div>
+            <div id="athletes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- JS Generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- MEDAL TALLY SECTION -->
+    <section id="medal-tally" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4 md:px-12">
+            <div class="flex justify-between items-end mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 border-l-8 border-palaro-blue pl-4">Official Medal Tally</h2>
+                <button onclick="isAdmin && openModal('modal-tally')" class="admin-btn bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700">
+                    <i class="fas fa-plus mr-2"></i> Edit/Add Entry
+                </button>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-600 text-sm uppercase tracking-wider">
+                                <th class="p-4 font-bold text-center w-16">Rank</th>
+                                <th class="p-4 font-bold">Delegation</th>
+                                <th class="p-4 text-center text-yellow-600">Gold</th>
+                                <th class="p-4 text-center text-gray-400">Silver</th>
+                                <th class="p-4 text-center text-amber-700">Bronze</th>
+                                <th class="p-4 text-center font-bold text-gray-800">Total</th>
+                                <th class="p-4 text-center font-bold text-gray-800 admin-btn">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tally-body" class="text-gray-700 text-sm font-medium">
+                            <!-- JS Generated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SCHEDULE SECTION -->
+    <section id="schedule" class="py-12 bg-official-gray">
+        <div class="container mx-auto px-4 md:px-12">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-900">Game Schedule</h2>
+                <button onclick="isAdmin && openModal('modal-schedule')" class="admin-btn mt-4 md:mt-0 bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700">
+                    <i class="fas fa-plus mr-2"></i> Add Game
+                </button>
+            </div>
+            
+            <div class="flex justify-center space-x-2 md:space-x-4 mb-8 flex-wrap gap-y-2">
+                <button onclick="filterSchedule('all')" class="px-4 py-2 bg-palaro-blue text-white rounded-full text-sm font-semibold shadow">All</button>
+                <button onclick="filterSchedule('basketball')" class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm font-semibold shadow">Basketball</button>
+                <button onclick="filterSchedule('volleyball')" class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm font-semibold shadow">Volleyball</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="schedule-container">
+                <!-- JS Generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- NEWS SECTION -->
+    <section id="news" class="py-12 bg-white">
+        <div class="container mx-auto px-4 md:px-12">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 flex items-center">
+                    <span class="text-palaro-red mr-2">///</span> Highlights & News
+                </h2>
+                <button onclick="isAdmin && openModal('modal-news')" class="admin-btn bg-green-600 text-white px-4 py-2 rounded shadow hover:bg-green-700">
+                    <i class="fas fa-plus mr-2"></i> Post News
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="news-container">
+                <!-- JS Generated -->
+            </div>
+        </div>
+    </section>
+
+    <!-- MODALS (Hidden by default) -->
+    
+    <!-- BRANDING Modal -->
+    <div id="modal-branding" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-xl mx-auto rounded shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold text-gray-800">Edit Header & Branding</p>
+                    <div class="modal-close cursor-pointer z-50" onclick="closeModal('modal-branding')"><i class="fas fa-times"></i></div>
+                </div>
+                <form id="branding-form" onsubmit="handleBrandingSubmit(event)">
+                    <h3 class="text-lg font-semibold mt-4 mb-2">Text</h3>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-1">Main Title</label>
+                        <input type="text" id="branding-title" class="shadow border rounded w-full py-2 px-3 text-gray-700" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-1">Subtitle</label>
+                        <input type="text" id="branding-subtitle" class="shadow border rounded w-full py-2 px-3 text-gray-700" required>
+                    </div>
+                    
+                    <h3 class="text-lg font-semibold mt-4 mb-2">Logos (Image URL)</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-1">Left Logo URL (e.g., DepEd)</label>
+                            <input type="url" id="branding-logo-left" class="shadow border rounded w-full py-2 px-3 text-gray-700">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-1">Right Logo URL (e.g., LGU)</label>
+                            <input type="url" id="branding-logo-right" class="shadow border rounded w-full py-2 px-3 text-gray-700">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="bg-palaro-blue hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Save Branding</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Athlete Modal -->
+    <div id="modal-athlete" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold text-gray-800">Add Star Athlete</p>
+                    <div class="modal-close cursor-pointer" onclick="closeModal('modal-athlete')"><i class="fas fa-times"></i></div>
+                </div>
+                <form id="athlete-form" onsubmit="handleAthleteSubmit(event)">
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Name</label><input type="text" id="athlete-name" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Sport</label><input type="text" id="athlete-sport" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Municipality</label><input type="text" id="athlete-municipality" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Achievement</label><input type="text" id="athlete-achievement" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <div class="mb-4"><label class="block text-sm font-bold mb-1">Photo URL</label><input type="url" id="athlete-photo" class="shadow border rounded w-full py-2 px-3"></div>
+                    <button type="submit" class="w-full bg-palaro-blue hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Save Athlete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Municipality Modal -->
+    <div id="modal-municipality" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold text-gray-800">Add Participating LGU</p>
+                    <div class="modal-close cursor-pointer" onclick="closeModal('modal-municipality')"><i class="fas fa-times"></i></div>
+                </div>
+                <form id="municipality-form" onsubmit="handleMunicipalitySubmit(event)">
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Municipality Name</label><input type="text" id="municipality-name" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <div class="mb-4"><label class="block text-sm font-bold mb-1">Logo/Seal URL</label><input type="url" id="municipality-logo" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <button type="submit" class="w-full bg-palaro-blue hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Save LGU</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Tally Modal -->
+    <div id="modal-tally" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold text-gray-800">Update Medal Count</p>
+                    <div class="modal-close cursor-pointer z-50" onclick="closeModal('modal-tally')"><i class="fas fa-times"></i></div>
+                </div>
+                <form id="tally-form" onsubmit="handleTallySubmit(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Municipality/Team</label>
+                        <input type="text" id="tally-name" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" required>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2 text-yellow-600">Gold</label>
+                            <input type="number" id="tally-gold" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2 text-gray-500">Silver</label>
+                            <input type="number" id="tally-silver" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-bold mb-2 text-amber-700">Bronze</label>
+                            <input type="number" id="tally-bronze" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700" required>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="bg-palaro-blue hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Modal -->
+    <div id="modal-schedule" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold text-gray-800">Add/Edit Game</p>
+                    <div class="modal-close cursor-pointer" onclick="closeModal('modal-schedule')"><i class="fas fa-times"></i></div>
+                </div>
+                <form id="schedule-form" onsubmit="handleScheduleSubmit(event)">
+                    <input type="hidden" id="sched-id">
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Sport</label>
+                        <select id="sched-sport" class="shadow border rounded w-full py-2 px-3"><option value="basketball">Basketball</option><option value="volleyball">Volleyball</option><option value="football">Football</option><option value="sepaktakraw">Sepak Takraw</option></select>
+                    </div>
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Category</label><input type="text" id="sched-cat" class="shadow border rounded w-full py-2 px-3"></div>
+                    <div class="flex gap-2 mb-2">
+                        <div class="w-1/2"><label class="block text-sm font-bold mb-1">Team A</label><input type="text" id="sched-teamA" class="shadow border rounded w-full py-2 px-3"></div>
+                        <div class="w-1/2"><label class="block text-sm font-bold mb-1">Team B</label><input type="text" id="sched-teamB" class="shadow border rounded w-full py-2 px-3"></div>
+                    </div>
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Venue</label><input type="text" id="sched-venue" class="shadow border rounded w-full py-2 px-3"></div>
+                    <div class="flex gap-2 mb-4">
+                        <div class="w-1/2"><label class="block text-sm font-bold mb-1">Time</label><input type="text" id="sched-time" class="shadow border rounded w-full py-2 px-3"></div>
+                        <div class="w-1/2"><label class="block text-sm font-bold mb-1">Status</label>
+                            <select id="sched-status" class="shadow border rounded w-full py-2 px-3"><option>Upcoming</option><option>Live</option><option>Finished</option></select>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-palaro-blue hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Save Game</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- News Modal -->
+    <div id="modal-news" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50">
+        <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-50"></div>
+        <div class="modal-container bg-white w-11/12 md:max-w-md mx-auto rounded shadow-lg z-50 overflow-y-auto">
+            <div class="modal-content py-4 text-left px-6">
+                <div class="flex justify-between items-center pb-3">
+                    <p class="text-2xl font-bold text-gray-800">Post News</p>
+                    <div class="modal-close cursor-pointer" onclick="closeModal('modal-news')"><i class="fas fa-times"></i></div>
+                </div>
+                <form id="news-form" onsubmit="handleNewsSubmit(event)">
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Headline</label><input type="text" id="news-title" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <div class="mb-2"><label class="block text-sm font-bold mb-1">Sport Tag</label><input type="text" id="news-tag" class="shadow border rounded w-full py-2 px-3" required></div>
+                    <div class="mb-4"><label class="block text-sm font-bold mb-1">Content</label><textarea id="news-content" class="shadow border rounded w-full py-2 px-3" rows="3" required></textarea></div>
+                    <button type="submit" class="w-full bg-palaro-blue hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Post News</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
+    <script>
+        // --- DATA MANAGEMENT (LocalStorage) ---
+
+        const DEFAULT_HEADER = {
+            title: 'Palarong Panlalawigan 2025',
+            subtitle: 'Zamboanga del Sur Provincial Meet',
+            logoLeft: 'https://upload.wikimedia.org/wikipedia/commons/2/20/Department_of_Education_%28Philippines%29.svg',
+            logoRight: 'https://upload.wikimedia.org/wikipedia/commons/d/d6/Seal_of_Zamboanga_del_Sur.svg'
+        };
+
+        const DEFAULT_TALLY = [
+            { name: 'Pagadian City (Host)', gold: 24, silver: 18, bronze: 12 },
+            { name: 'Molave', gold: 15, silver: 14, bronze: 20 },
+            { name: 'Aurora', gold: 12, silver: 10, bronze: 15 },
+            { name: 'Mahayag', gold: 10, silver: 12, bronze: 8 },
+            { name: 'Tambulig', gold: 8, silver: 5, bronze: 10 },
+        ];
+
+        const DEFAULT_SCHEDULE = [
+            { id: 1, sport: 'basketball', category: 'Sec. Boys', teamA: 'Pagadian', teamB: 'Molave', time: '08:00 AM', venue: 'Provincial Gym', status: 'Upcoming' },
+            { id: 2, sport: 'volleyball', category: 'Sec. Girls', teamA: 'Mahayag', teamB: 'Dumingag', time: '08:00 AM', venue: 'SCC Gym', status: 'Live' },
+        ];
+
+        const DEFAULT_NEWS = [
+            { id: 1, title: 'Pagadian City Sprinters Break Record', tag: 'ATHLETICS', time: '2 hours ago', content: 'The athletics team from Pagadian set a new pace...', img: 'https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=800' },
+            { id: 2, title: 'Molave vs. Aurora: Semis Confirmed', tag: 'BASKETBALL', time: '5 hours ago', content: 'Arch-rivals are set to meet in the hardcourt...', img: 'https://images.unsplash.com/photo-1519861531473-920026393112?w=800' },
+        ];
+
+        const DEFAULT_ATHLETES = [
+            { id: 1, name: 'Jose B. Rizal', sport: 'Swimming', municipality: 'Pagadian City', achievement: '3x Gold Medalist', photo: 'https://placehold.co/400x400/1e3a8a/ffffff?text=J.R' },
+            { id: 2, name: 'Maria C. Luna', sport: 'Chess', municipality: 'Molave', achievement: 'Undefeated Champion', photo: 'https://placehold.co/400x400/dc2626/ffffff?text=M.L' }
+        ];
+
+        const DEFAULT_MUNICIPALITIES = [
+            { id: 1, name: 'Pagadian City', logo: 'https://upload.wikimedia.org/wikipedia/commons/f/ff/Pagadian_City_Seal.svg' },
+            { id: 2, name: 'Molave', logo: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Ph_seal_zamboanga_del_sur_molave.png' },
+            { id: 3, name: 'Aurora', logo: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Ph_seal_zamboanga_del_sur_molave.png' }, // Placeholder logo
+            { id: 4, name: 'Mahayag', logo: 'https://placehold.co/100x100/15803d/ffffff?text=MH' }
+        ];
+
+        let headerData = JSON.parse(localStorage.getItem('zs_header')) || DEFAULT_HEADER;
+        let tallyData = JSON.parse(localStorage.getItem('zs_tally')) || DEFAULT_TALLY;
+        let scheduleData = JSON.parse(localStorage.getItem('zs_schedule')) || DEFAULT_SCHEDULE;
+        let newsData = JSON.parse(localStorage.getItem('zs_news')) || DEFAULT_NEWS;
+        let athletesData = JSON.parse(localStorage.getItem('zs_athletes')) || DEFAULT_ATHLETES;
+        let municipalitiesData = JSON.parse(localStorage.getItem('zs_municipalities')) || DEFAULT_MUNICIPALITIES;
+
+        function saveData() {
+            localStorage.setItem('zs_header', JSON.stringify(headerData));
+            localStorage.setItem('zs_tally', JSON.stringify(tallyData));
+            localStorage.setItem('zs_schedule', JSON.stringify(scheduleData));
+            localStorage.setItem('zs_news', JSON.stringify(newsData));
+            localStorage.setItem('zs_athletes', JSON.stringify(athletesData));
+            localStorage.setItem('zs_municipalities', JSON.stringify(municipalitiesData));
+            renderAll();
+            closeModal('modal-branding');
+            closeModal('modal-tally');
+            closeModal('modal-schedule');
+            closeModal('modal-news');
+            closeModal('modal-athlete');
+            closeModal('modal-municipality');
+        }
+
+        function resetToDefault() {
+            if(confirm("Reset ALL data to default settings? This cannot be undone.")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // --- RENDER FUNCTIONS ---
+        function renderAll() {
+            renderHeader();
+            renderTally();
+            filterSchedule('all');
+            renderNews();
+            renderAthletes();
+            renderMunicipalities();
+        }
+
+        function renderHeader() {
+            document.getElementById('header-title').textContent = headerData.title;
+            document.getElementById('header-subtitle').textContent = headerData.subtitle;
+            document.getElementById('logo-left').src = headerData.logoLeft;
+            document.getElementById('logo-right').src = headerData.logoRight;
+        }
+
+        function renderTally() {
+            const tbody = document.getElementById('tally-body');
+            tbody.innerHTML = '';
+            const sortedData = [...tallyData].sort((a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze);
+
+            sortedData.forEach((team, index) => {
+                const total = parseInt(team.gold) + parseInt(team.silver) + parseInt(team.bronze);
+                const row = document.createElement('tr');
+                row.className = 'tally-row border-b border-gray-100';
+                
+                let rankClass = "bg-gray-100 text-gray-600 rounded-full w-8 h-8 flex items-center justify-center mx-auto font-bold";
+                if(index === 0) rankClass = "bg-yellow-100 text-yellow-700 rounded-full w-8 h-8 flex items-center justify-center mx-auto font-bold";
+                if(index === 1) rankClass = "bg-gray-200 text-gray-600 rounded-full w-8 h-8 flex items-center justify-center mx-auto font-bold";
+                if(index === 2) rankClass = "bg-orange-100 text-orange-700 rounded-full w-8 h-8 flex items-center justify-center mx-auto font-bold";
+
+                row.innerHTML = `
+                    <td class="p-4 text-center"><div class="${rankClass}">${index + 1}</div></td>
+                    <td class="p-4 font-semibold text-gray-800">${team.name}</td>
+                    <td class="p-4 text-center font-bold text-gray-700">${team.gold}</td>
+                    <td class="p-4 text-center font-bold text-gray-700">${team.silver}</td>
+                    <td class="p-4 text-center font-bold text-gray-700">${team.bronze}</td>
+                    <td class="p-4 text-center font-bold text-palaro-blue text-lg">${total}</td>
+                    <td class="p-4 text-center admin-btn">
+                        <button onclick="isAdmin && editTally('${team.name}')" class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderAthletes() {
+            const container = document.getElementById('athletes-container');
+            container.innerHTML = '';
+            athletesData.forEach(athlete => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl shadow-lg overflow-hidden border border-gray-200 relative";
+                card.innerHTML = `
+                    <div class="h-40 bg-gray-200 overflow-hidden">
+                        <img src="${athlete.photo}" onerror="this.src='https://placehold.co/400x400/94a3b8/ffffff?text=${athlete.name.split(' ').map(n=>n[0]).join('.')}'" alt="${athlete.name}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="text-xl font-bold text-palaro-blue mb-1">${athlete.name}</h3>
+                        <p class="text-sm font-semibold text-gray-700">${athlete.sport} | ${athlete.municipality}</p>
+                        <p class="text-sm text-palaro-red font-bold mt-2">${athlete.achievement}</p>
+                        <button onclick="isAdmin && deleteAthlete(${athlete.id})" class="admin-btn absolute top-2 right-2 bg-red-600 text-white p-2 rounded-full shadow hover:bg-red-700"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderMunicipalities() {
+            const container = document.getElementById('municipalities-container');
+            container.innerHTML = '';
+            municipalitiesData.forEach(lgu => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl shadow-md border border-gray-100 flex flex-col items-center justify-center text-center relative hover:shadow-xl transition";
+                card.innerHTML = `
+                    <div class="w-16 h-16 mb-2">
+                        <img src="${lgu.logo}" onerror="this.src='https://placehold.co/100x100/f3f4f6/15803d?text=${lgu.name.split(' ').map(n=>n[0]).join('')}'" alt="${lgu.name} Seal" class="w-full h-full object-contain">
+                    </div>
+                    <p class="text-sm font-semibold text-gray-800">${lgu.name}</p>
+                    <button onclick="isAdmin && deleteMunicipality(${lgu.id})" class="admin-btn absolute top-1 right-1 text-red-500 hover:text-red-700"><i class="fas fa-times-circle"></i></button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function renderNews() {
+            const container = document.getElementById('news-container');
+            container.innerHTML = '';
+            newsData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-lg overflow-hidden shadow border border-gray-100 relative group";
+                card.innerHTML = `
+                    <div class="h-48 bg-gray-300 relative">
+                        <img src="${item.img}" class="w-full h-full object-cover">
+                        <div class="absolute top-0 right-0 bg-palaro-blue text-white text-xs font-bold px-3 py-1 m-2 rounded">${item.tag}</div>
+                        <button onclick="isAdmin && deleteNews(${item.id})" class="admin-btn absolute top-0 left-0 bg-red-600 text-white p-2 m-2 rounded shadow hover:bg-red-700"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <div class="p-6">
+                        <div class="text-xs text-gray-500 mb-2 flex items-center"><i class="far fa-clock mr-1"></i> ${item.time}</div>
+                        <h3 class="text-lg font-bold text-gray-800 mb-2 leading-tight">${item.title}</h3>
+                        <p class="text-gray-600 text-sm mb-4">${item.content}</p>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterSchedule(filter) {
+            const container = document.getElementById('schedule-container');
+            container.innerHTML = '';
+            const filtered = filter === 'all' ? scheduleData : scheduleData.filter(item => item.sport === filter);
+
+            filtered.forEach(match => {
+                let statusColor = match.status === 'Live' ? 'bg-red-600 text-white animate-pulse' : (match.status === 'Finished' ? 'bg-gray-800 text-white' : 'bg-gray-200 text-gray-600');
+                
+                const card = document.createElement('div');
+                card.className = "bg-white p-6 rounded-lg shadow border-l-4 border-palaro-blue flex flex-col md:flex-row justify-between items-center gap-4 relative";
+                card.innerHTML = `
+                    <div class="admin-btn absolute top-2 right-2 flex gap-2">
+                        <button onclick="isAdmin && deleteSchedule(${match.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <div class="flex flex-col md:flex-row items-center gap-4 flex-1">
+                        <div class="text-center md:text-left">
+                            <span class="text-xs font-bold text-palaro-blue uppercase tracking-wider">${match.sport} - ${match.category}</span>
+                            <div class="flex items-center justify-center md:justify-start gap-3 mt-2">
+                                <span class="font-bold text-lg">${match.teamA}</span>
+                                <span class="text-xs text-gray-400">VS</span>
+                                <span class="font-bold text-lg">${match.teamB}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end min-w-[120px]">
+                        <span class="${statusColor} px-3 py-1 text-xs font-bold rounded mb-1">${match.status}</span>
+                        <span class="font-mono text-sm font-semibold">${match.time}</span>
+                        <span class="text-xs text-gray-500">${match.venue}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- ADMIN LOGIC ---
+        let isAdmin = false;
+        function toggleAdminMode() {
+            isAdmin = !isAdmin;
+            document.body.classList.toggle('admin-mode');
+            document.getElementById('admin-indicator').classList.toggle('hidden');
+        }
+
+        // --- MODAL HANDLING ---
+        function openModal(id) {
+            if (!isAdmin) return; // Enforce Admin Only
+            
+            // Populate branding modal inputs before opening
+            if(id === 'modal-branding') {
+                document.getElementById('branding-title').value = headerData.title;
+                document.getElementById('branding-subtitle').value = headerData.subtitle;
+                document.getElementById('branding-logo-left').value = headerData.logoLeft;
+                document.getElementById('branding-logo-right').value = headerData.logoRight;
+            }
+
+            document.getElementById(id).classList.remove('opacity-0', 'pointer-events-none');
+            document.body.classList.add('modal-active');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('opacity-0', 'pointer-events-none');
+            document.body.classList.remove('modal-active');
+        }
+
+        // --- FORM SUBMIT HANDLERS ---
+        
+        function handleBrandingSubmit(e) {
+            e.preventDefault();
+            headerData.title = document.getElementById('branding-title').value;
+            headerData.subtitle = document.getElementById('branding-subtitle').value;
+            headerData.logoLeft = document.getElementById('branding-logo-left').value;
+            headerData.logoRight = document.getElementById('branding-logo-right').value;
+            saveData();
+        }
+
+        function editTally(name) {
+            if (!isAdmin) return;
+            const team = tallyData.find(t => t.name === name);
+            if(team) {
+                document.getElementById('tally-name').value = team.name;
+                document.getElementById('tally-gold').value = team.gold;
+                document.getElementById('tally-silver').value = team.silver;
+                document.getElementById('tally-bronze').value = team.bronze;
+                openModal('modal-tally');
+            }
+        }
+
+        function handleTallySubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('tally-name').value;
+            const existingIndex = tallyData.findIndex(t => t.name === name);
+            const newData = {
+                name: name,
+                gold: parseInt(document.getElementById('tally-gold').value),
+                silver: parseInt(document.getElementById('tally-silver').value),
+                bronze: parseInt(document.getElementById('tally-bronze').value)
+            };
+            
+            if(existingIndex >= 0) tallyData[existingIndex] = newData;
+            else tallyData.push(newData);
+            saveData();
+        }
+
+        function handleScheduleSubmit(e) {
+            e.preventDefault();
+            const newMatch = {
+                id: Date.now(),
+                sport: document.getElementById('sched-sport').value,
+                category: document.getElementById('sched-cat').value,
+                teamA: document.getElementById('sched-teamA').value,
+                teamB: document.getElementById('sched-teamB').value,
+                venue: document.getElementById('sched-venue').value,
+                time: document.getElementById('sched-time').value,
+                status: document.getElementById('sched-status').value
+            };
+            scheduleData.push(newMatch);
+            saveData();
+        }
+
+        function deleteSchedule(id) {
+            if (!isAdmin) return;
+            if(confirm("Delete this match?")) {
+                scheduleData = scheduleData.filter(m => m.id !== id);
+                saveData();
+            }
+        }
+
+        function handleNewsSubmit(e) {
+            e.preventDefault();
+            const newNews = {
+                id: Date.now(),
+                title: document.getElementById('news-title').value,
+                tag: document.getElementById('news-tag').value,
+                content: document.getElementById('news-content').value,
+                time: 'Just now',
+                img: 'https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=800' // Default placeholder
+            };
+            newsData.unshift(newNews);
+            saveData();
+        }
+
+        function deleteNews(id) {
+            if (!isAdmin) return;
+            if(confirm("Delete this news item?")) {
+                newsData = newsData.filter(n => n.id !== id);
+                saveData();
+            }
+        }
+
+        function handleAthleteSubmit(e) {
+            e.preventDefault();
+            const newAthlete = {
+                id: Date.now(),
+                name: document.getElementById('athlete-name').value,
+                sport: document.getElementById('athlete-sport').value,
+                municipality: document.getElementById('athlete-municipality').value,
+                achievement: document.getElementById('athlete-achievement').value,
+                photo: document.getElementById('athlete-photo').value
+            };
+            athletesData.push(newAthlete);
+            saveData();
+        }
+
+        function deleteAthlete(id) {
+            if (!isAdmin) return;
+            if(confirm("Delete this athlete entry?")) {
+                athletesData = athletesData.filter(a => a.id !== id);
+                saveData();
+            }
+        }
+
+        function handleMunicipalitySubmit(e) {
+            e.preventDefault();
+            const newLGU = {
+                id: Date.now(),
+                name: document.getElementById('municipality-name').value,
+                logo: document.getElementById('municipality-logo').value
+            };
+            municipalitiesData.push(newLGU);
+            saveData();
+        }
+
+        function deleteMunicipality(id) {
+            if (!isAdmin) return;
+            if(confirm("Delete this LGU entry?")) {
+                municipalitiesData = municipalitiesData.filter(l => l.id !== id);
+                saveData();
+            }
+        }
+
+        // Init
+        window.onload = renderAll;
+    </script>
+</body>
+</html>
